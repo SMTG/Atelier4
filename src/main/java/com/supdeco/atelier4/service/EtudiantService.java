@@ -17,7 +17,16 @@ public class EtudiantService {
         dao.save(e);
         return true;
     }
+    public Etudiant chercherParId(int id) {
+        return dao.findById(id);
+    }
 
+    public boolean modifier(Etudiant e) {
+        if (e.getNom() == null || e.getNom().isEmpty()) return false;
+        if (dao.findById(e.getId()) == null) return false;
+        dao.update(e);
+        return true;
+    }
     public void supprimer(int id) {
         dao.delete(id);
     }

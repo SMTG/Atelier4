@@ -26,7 +26,8 @@ public class EtudiantControleur extends HttpServlet {
 
         switch (action) {
             case "liste" -> listerEtudiants(req, resp);
-            case "nouveau" -> req.getRequestDispatcher("/WEB-INF/vues/form_etudiant.jsp").forward(req, resp);
+            case "nouveau" -> req.getRequestDispatcher("/vues/form_etudiant.jsp").forward(req, resp);
+            case "modifier" -> afficherFormulaireModification(req, resp);
             case "supprimer" -> {
                 service.supprimer(Integer.parseInt(req.getParameter("id")));
                 resp.sendRedirect(req.getContextPath() + "/etudiants?action=liste");
@@ -39,8 +40,20 @@ public class EtudiantControleur extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
+
+        String idParam = req.getParameter("id");
         Etudiant e = new Etudiant(req.getParameter("nom"), req.getParameter("prenom"));
-        service.ajouter(e);
+
+        boolean estModification = idParam != null && !idParam.isEmpty()
+                && Integer.parseInt(idParam) > 0;
+
+        if (estModification) {
+            e.setId(Integer.parseInt(idParam));
+            service.modifier(e);
+        } else {
+            service.ajouter(e);
+        }
+
         resp.sendRedirect(req.getContextPath() + "/etudiants?action=liste");
     }
 
@@ -48,6 +61,18 @@ public class EtudiantControleur extends HttpServlet {
             throws ServletException, IOException {
         List<Etudiant> etudiants = service.listerTous();
         req.setAttribute("etudiants", etudiants);
-        req.getRequestDispatcher("/WEB-INF/vues/liste_etudiants.jsp").forward(req, resp);
+        req.getRequestDispatcher("/vues/liste_etudiants.jsp").forward(req, resp);
+    }
+
+    private void afficherFormulaireModification(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        int id = Integer.parseInt(req.getParameter("id"));
+        Etudiant etudiant = service.chercherParId(id);
+        if (etudiant == null) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        req.setAttribute("etudiant", etudiant);
+        req.getRequestDispatcher("/vues/form_etudiant.jsp").forward(req, resp);
     }
 }
